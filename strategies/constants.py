@@ -22,8 +22,8 @@
 STRAT_NAME = "levSpyBits"
 STRAT_ASCII = "levSpyBits"
 
-SPY_SMA = 225                     # ab Entscheidung 30.11.2026 (vorher 280), siehe unten
-TIPS_SMA = 180                    # ab Entscheidung 30.11.2026 (vorher 220), siehe unten
+SPY_SMA = 225                     # ab Schluss 27.11.2026 (vorher 280), siehe unten
+TIPS_SMA = 180                    # ab Schluss 27.11.2026 (vorher 220), siehe unten
 TLT_SMA = 200                     # IEF-Zustand: TIPS < SMA_TIPS und TLT > SMA200
 # Parameter 28.11.2026 (Langzeitpruefung 1987-2026, ab 2001 echte TIPS; Dashboard-Repo studien/STUDIE.md):
 #  - Das Zickzack ueber die SMA-Laenge (z. B. Delle bei TIPS 200) wiederholt sich zwischen unabhaengigen Zeitraeumen
@@ -36,9 +36,10 @@ TLT_SMA = 200                     # IEF-Zustand: TIPS < SMA_TIPS und TLT > SMA20
 #  TLT 200 (geglaettet flach), Cooldown 10 (im Kern klar am besten: Sharpe 0,813 vs. 0,783/0,789).
 COOLDOWN_DAYS = 10
 # Stichtag: Entscheidungen auf Schlusskursen vor PARAM_SWITCH mit den alten Linien (so wurde gehandelt), ab dann
-# 225/180. Am Stichtag zeigen alte und neue Regel denselben Zustand (Cash) -> kein Handel durch die Umstellung.
-PARAM_SWITCH = "2026-11-30"
-OLD_SMA = (280, 220)              # (S&P, TIPS) fuer Entscheidungen bis 27.11.2026
+# 225/180 (erster Handel nach neuer Regel am 30.11.2026). Am Stichtag zeigen alte und neue Regel denselben Zustand
+# (Cash, keine Sperre) -> kein Handel durch die Umstellung; alle frueheren Zustaende bleiben identisch.
+PARAM_SWITCH = "2026-11-27"
+OLD_SMA = (280, 220)              # (S&P, TIPS) fuer Entscheidungen bis 26.11.2026
 
 # Anteil 3x S&P 500 im Markt; der Rest (1 - SPX_WEIGHT) waere 1x Bitcoin. 1.0 = nur S&P 500, kein Bitcoin.
 SPX_WEIGHT = 1.0
