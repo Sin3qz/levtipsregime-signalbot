@@ -4,9 +4,9 @@
 #  Single Source of Truth fuer alle Parameter und Anzeigen.
 #
 #  EINE Maschine, taegliche Entscheidung auf USD-1x-Schlusskursen, drei Zustaende:
-#     MARKT  =  S&P 500 Total Return (^SP500TR) > SMA260   UND   US-TIPS (TIP) > SMA160
+#     MARKT  =  S&P 500 Total Return (^SP500TR) > SMA262   UND   US-TIPS (TIP) > SMA163
 #               -> 100 % 3x-S&P 500   (optional mit 1x-Bitcoin-Anteil ueber SPX_WEIGHT)
-#     IEF    =  (ab 28.10.2026) US-TIPS (TIP) < SMA160   UND   US-Treasury 20y+ (TLT) > SMA200
+#     IEF    =  (ab 28.10.2026) US-TIPS (TIP) < SMA163   UND   US-Treasury 20y+ (TLT) > SMA200
 #               -> 100 % 3x US-Treasury 7-10y (WisdomTree 3TYL, wie in levGTAA)
 #     sonst  -> 100 % Cash
 #  Cooldown: nach jedem Wechsel zwischen MARKT, IEF und CASH sind die naechsten 10 Handelstage gesperrt
@@ -22,22 +22,28 @@
 STRAT_NAME = "levSpyBits"
 STRAT_ASCII = "levSpyBits"
 
-SPY_SMA = 260                     # ab Schluss 27.11.2026 (vorher 280), siehe unten
-TIPS_SMA = 160                    # ab Schluss 27.11.2026 (vorher 220), siehe unten
+SPY_SMA = 262                     # ab Schluss 27.11.2026 (vorher 280), siehe unten
+TIPS_SMA = 163                    # ab Schluss 27.11.2026 (vorher 220), siehe unten
 TLT_SMA = 200                     # IEF-Zustand: TIPS < SMA_TIPS und TLT > SMA200
 # Festlegung 29.11.2026 (unabhaengige Neuberechnung 1987-2026, ab 2001 echte TIPS, davor TIPS-Ersatz aus TNX minus
 # Breakeven der Cleveland Fed; Dashboard-Repo studien/STUDIE.md, Abschnitt "Festlegung 29.11.2026"):
 #  - eine Regel fuer alle Strategien: Bereichsmittel der Nachbarschaft (S&P +-20, TIPS +-20), Kennzahl = Mittel aus Sharpe
 #    ab 1987 und ab 2001; Plateau = alle Bereiche innerhalb 0,01 vom besten; gewaehlt wird die Plateau-Mitte.
-#  - Plateau S&P 250-275 x TIPS 140-170, Schwerpunkt 262,5 / 157 -> S&P 260 / TIPS 160.
+#  - Plateau S&P 250-275 x TIPS 140-170, Schwerpunkt 262,5 / 157 (damals auf 10er gerundet 260/160, siehe Feinraster unten).
 #  - Ueber die TIPS-Linie zwei gleich gute Bereiche (140-160 und 200-220, Senke 170-190); 140-160 bei allen vier
 #    Kennzahlen knapp vorn (nicht signifikant). Ueber die S&P-Linie zwei Huegel (215-230, 260-280); 260-280 besser beim
 #    MaxDD und in der schwaechsten Marktphase.
 #  - TLT 200 und Cooldown 10 am neuen Punkt jeweils am besten. Kuenftige Aenderungen muessen statistisch besser sein.
+#  - Feinraster 30.11.2026 (2er-Schritte, S&P 200-320 x TIPS 110-240, frische Daten): Plateau S&P 240-274 x TIPS 154-172
+#    (liegt ganz im Inneren des Suchbereichs), Mitte 262,2 / 163,2 -> ganzzahlig 262 / 163 (statt der auf 10er gerundeten
+#    260/160; Bootstrap-Median 258/163, nur 1993+ 259/161, nur echte TIPS 261/164). Geglaettet sind 260/160 und 262/163
+#    gleich gut (0,872); Einzelpunkt-Backtests schwanken um bis zu 0,06 Sharpe (Zufall einzelner Kreuzungen).
+#    Overfitting-Tests: Permutationstest p = 0,005 (die Strategie hat echten Vorteil), CSCV-PBO der Punktwahl 0,23-0,56
+#    (die genaue Laenge ist nicht bestimmbar) -> Plateau-Mitte, danach einfrieren.
 #  - Die Zwischenstufe 225/180 (28.11.2026) war in der Neuberechnung nicht besser als 280/220 und wird ersetzt.
 COOLDOWN_DAYS = 10
 # Stichtag: Entscheidungen auf Schlusskursen vor PARAM_SWITCH mit den alten Linien (so wurde gehandelt), ab dann
-# 260/160 (erster Handel nach neuer Regel am 30.11.2026). Am Stichtag zeigen alte und neue Regel denselben Zustand
+# 262/163 (erster Handel nach neuer Regel am 30.11.2026). Am Stichtag zeigen alte und neue Regel denselben Zustand
 # (Cash, keine Sperre) -> kein Handel durch die Umstellung; alle frueheren Zustaende bleiben identisch.
 PARAM_SWITCH = "2026-11-27"
 OLD_SMA = (280, 220)              # (S&P, TIPS) fuer Entscheidungen bis 26.11.2026
