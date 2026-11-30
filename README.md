@@ -4,9 +4,9 @@ Discord- und ntfy-Signalbot (GitHub Actions) für die freigegebene **levSpyBits*
 **KEINE ANLAGEBERATUNG.**
 
 ## Strategie (eine Maschine, täglich, drei Zustände)
-- **MARKT**, wenn **S&P 500 Total Return (`^SP500TR`) > SMA260** **und** **US-TIPS (`TIP`) > SMA160** →
+- **MARKT**, wenn **S&P 500 Total Return (`^SP500TR`) > SMA265** **und** **US-TIPS (`TIP`) > SMA165** →
   **100 % 3x S&P 500** (WisdomTree 3USL; seit 28.10.2026 ohne Bitcoin).
-- **3x IEF (neu ab 28.10.2026)**, wenn **US-TIPS (`TIP`) < SMA160** **und** **US-Treasury 20y+ (`TLT`) > SMA200** →
+- **3x IEF (neu ab 28.10.2026)**, wenn **US-TIPS (`TIP`) < SMA165** **und** **US-Treasury 20y+ (`TLT`) > SMA200** →
   **100 % WisdomTree US Treasuries 10Y 3x Daily Leveraged** (3TYL, IE00BKT09032; dasselbe Produkt wie in levGTAA).
 - **Sonst 100 % Cash** (z. B. TIPS über der Linie, aber S&P darunter; oder TIPS und TLT beide unter der Linie).
 - **Markt-Aufteilung:** `SPX_WEIGHT` in `strategies/constants.py` (1.0 = 100 % 3x S&P 500). Ein Wert unter 1 nimmt den
@@ -32,6 +32,7 @@ Bitcoin ohne Drift 27,2 % / Sortino 0,85. Realistische Erwartung eher 26–28 %.
 ## Was sich gegenüber der alten Version geändert hat
 - SMA160/160 → **SMA280 (S&P) / SMA220 (TIPS)**, Freeze 15 → **Cooldown 10**.
 - 29.11.2026: **S&P SMA280 → SMA260, TIPS SMA220 → SMA160** (TLT 200, Cooldown 10 bleiben; ersetzt die Zwischenstufe 225/180 vom 28.11.2026, die in einer unabhängigen Neuberechnung nicht besser als 280/220 war). Festlegung mit einer Regel für alle Strategien: Bereichsmittel der Nachbarschaft, Plateau = alle Bereiche innerhalb 0,01 Sharpe vom besten (Mittel aus 1987–2026 und 2001–2026 mit echten TIPS), gewählt wird die Plateau-Mitte. Plateau S&P 250–275 × TIPS 140–170, Schwerpunkt 262,5/157 → 260/160. TLT 200 und Cooldown 10 sind am neuen Punkt jeweils am besten. Künftige Änderungen müssen statistisch besser sein. Stichtag `PARAM_SWITCH` = 27.11.2026: Entscheidungen auf Schlusskursen davor mit 280/220 (so wurde gehandelt), ab dem Schluss vom 27.11. mit 260/160; beide Regeln zeigen am 27.11. Cash ohne Sperre, alle früheren Zustände bleiben identisch. Details: `studien/STUDIE.md` im Dashboard-Repo.
+- 30.11.2026: **S&P SMA265, TIPS SMA165.** Feinraster in 2er-Schritten (S&P 200–320 × TIPS 110–240): Plateau S&P 240–274 × TIPS 154–172, Mitte 262,2/163,2. Auf das 5er-Raster **gemeinsam** gerundet: unter den 5er-Punkten um die Mitte liegt 265/165 in den meisten Bootstrap-Ziehungen im Plateau (49 %; 260/165 45 %, 260/160 45 %) und hat den höchsten geglätteten Wert. Permutationstest p = 0,005, CSCV-PBO der Punktwahl 0,23–0,56 → Plateau-Bereich nehmen und einfrieren. Am 27.11. weiterhin Cash ohne Sperre.
 - Cooldown-Zählung korrigiert: Die alte Version erlaubte den nächsten Wechsel einen Tag früher als der Backtest
   („Freeze 15“ entsprach dort 14 Sperrtagen).
 - Die Allokation wird bei jedem Lauf aus der vollen Historie neu berechnet (deterministisch, gleich dem Backtest).
@@ -55,7 +56,7 @@ strategies/constants.py      ALLE Parameter
 strategies/levspybits.py     Kern + Runner
 strategies/common.py         Kalender, Download, Datenprüfung (gleich in allen Bots)
 .github/workflows/notify2.yaml
-letsgo_status.json, history_260_160_10_USD.txt (Dateiname aus den Parametern; die älteren history_280_220_10_USD.txt und history_225_180_10_USD.txt werden nicht mehr fortgeschrieben; Spalten: Datum, S&P, TIPS, S&P-SMA, TIPS-SMA, Cooldown, Zustand, TLT, TLT-SMA),
+letsgo_status.json, history_265_165_10_USD.txt (Dateiname aus den Parametern; die älteren history_280_220_10_USD.txt, history_225_180_10_USD.txt und history_260_160_10_USD.txt werden nicht mehr fortgeschrieben; Spalten: Datum, S&P, TIPS, S&P-SMA, TIPS-SMA, Cooldown, Zustand, TLT, TLT-SMA),
 notify_state_levspybits.json  (vom Bot geschrieben)
 ```
 Secrets: `DISCORD_WEBHOOK_URL`, `NTFY_TOPIC` (optional `NTFY_SERVER`), `PAT_PUSH`. Workflow permissions: Read and write.
