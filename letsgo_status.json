@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T06:57:46.138748+01:00",
+  "updated": "2026-12-05T03:23:38.337332+01:00",
   "name": "levSpyBits",
   "strategy": "100 % 3x S&P 500 | 3x US-Treasury 7-10y (IEF) (USD-Signale, SPY-SMA265/TIPS-SMA165/TLT-SMA200, Cooldown 10)",
   "signals": {
@@ -7,8 +7,8 @@
       "key": "spy_usd",
       "name": "S&P 500 (USD)",
       "ticker": "^SP500TR",
-      "currentDate": "2026-12-03",
-      "expectedDate": "2026-12-03",
+      "currentDate": "2026-12-04",
+      "expectedDate": "2026-12-04",
       "current": 16643.23046875,
       "sma": 16176.874683077831,
       "diffPct": 2.882854660177414,
@@ -19,26 +19,29 @@
       "name": "US-TIPS (USD)",
       "ticker": "TIP",
       "currentDate": "2026-12-03",
-      "expectedDate": "2026-12-03",
+      "expectedDate": "2026-12-04",
       "current": 103.9000015258789,
-      "sma": 106.5017773252545,
-      "diffPct": -2.442941202220328,
-      "fresh": true
+      "sma": 106.50177769516453,
+      "diffPct": -2.442941541062893,
+      "fresh": false
     },
     "tlt_usd": {
       "key": "tlt_usd",
       "name": "US-Treasury 20y+ (USD)",
       "ticker": "TLT",
       "currentDate": "2026-12-03",
-      "expectedDate": "2026-12-03",
+      "expectedDate": "2026-12-04",
       "current": 79.87000274658203,
-      "sma": 82.43198036193847,
-      "diffPct": -3.107989889491225,
-      "fresh": true
+      "sma": 82.43198059082032,
+      "diffPct": -3.1079901585229996,
+      "fresh": false
     }
   },
-  "needsRetry": false,
-  "dataWarnings": [],
+  "needsRetry": true,
+  "dataWarnings": [
+    "US-TIPS (TIP): letzter Kurs 03.12.2026 (erwartet 04.12.2026)",
+    "US-Treasury 20y+ (TLT): letzter Kurs 03.12.2026 (erwartet 04.12.2026)"
+  ],
   "asOf": "2026-12-03",
   "firstDates": {
     "^SP500TR": "1988-01-04",
