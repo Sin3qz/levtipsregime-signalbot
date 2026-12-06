@@ -76,3 +76,12 @@ Secrets: `DISCORD_WEBHOOK_URL`, `NTFY_TOPIC` (optional `NTFY_SERVER`), `PAT_PUSH
   (`if: always()`), Push mit 3 Versuchen — der ntfy-Zustand geht nicht verloren (keine Doppelmeldung).
 - **Erststart/verlorener Zustand**: Ist ein Wechsel noch nicht gehandelt, wird er trotzdem gemeldet.
 - Ist dauerhaft kein `NTFY_TOPIC` gesetzt, gilt die Meldung als erledigt (nur Discord), statt täglich „verspätet“ zu wiederholen.
+
+## Selbsttest (vor dem Merge)
+Workflow `selftest.yaml` (bei jedem Pull Request, auch manuell startbar; ohne Secrets – kein ntfy, kein Discord, kein Push):
+`tests/selftest.py` prüft, dass alle Python-Dateien übersetzbar und die Workflows gültiges YAML sind, rechnet `main.py`
+in einer Kopie wie der tägliche Lauf und prüft den Status (neu geschrieben, kein Fehler, Pflichtfelder, Datenstand,
+Gewichte je Baustein 0–100 %, Summe höchstens 100 %). Danach rechnet er den Stand von `main` auf **denselben**
+Yahoo-Kursen (jede Antwort wird zwischengespeichert) und vergleicht Allokation, Termine, Signalwerte und Vola-Faktor.
+Jede Abweichung macht den Test rot und steht in der Zusammenfassung des Laufs – bei einer beabsichtigten
+Strategieänderung ist Rot also erwartet und zeigt genau, was sich ändert. Lokal: `python3 tests/selftest.py . <Ordner mit main>`.
