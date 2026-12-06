@@ -1,0 +1,41 @@
+name: Selbsttest
+
+# Vor dem Merge: rechnet den Bot mit dem neuen Code und mit dem Stand von main auf denselben Yahoo-Kursen und vergleicht
+# Signal, Gewichte und Termine (tests/selftest.py). Ohne Secrets: kein ntfy, kein Discord, kein Push.
+# Eine beabsichtigte Strategieänderung zeigt hier bewusst Rot – die Zusammenfassung listet genau, was sich ändert.
+on:
+  pull_request:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selbsttest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: neu
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          PKGS='pandas>=2.2,<4 numpy>=1.26,<3 pandas_market_calendars>=4.4,<6 yahooquery pyyaml'
+          pip install $PKGS || (sleep 30 && pip install $PKGS)
+      - name: Selbsttest
+        run: python3 neu/tests/selftest.py neu ${{ github.event_name == 'pull_request' && 'main' || '' }}

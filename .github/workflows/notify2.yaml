@@ -39,7 +39,7 @@ jobs:
       NTFY_TEST: ${{ github.event.inputs.ntfy_test }}
     steps:
       # PAT-Push: Token schon beim Checkout hinterlegen -> Push in DEINEM Namen -> Cron bleibt aktiv.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           token: ${{ secrets.PAT_PUSH }}
           ref: main          # neuester Stand, nicht der beim Einreihen (wartende Laeufe sahen sonst alte Status-Dateien)
@@ -68,7 +68,7 @@ jobs:
           PY
           cat "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.chk.outputs.skip != 'true'
         with:
           python-version: "3.11"
