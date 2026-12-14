@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T01:34:36.300623+01:00",
+  "updated": "2026-12-14T01:09:49.038736+01:00",
   "name": "levSpyBits",
   "strategy": "100 % 3x S&P 500 | 3x US-Treasury 7-10y (IEF) (USD-Signale, SPY-SMA265/TIPS-SMA165/TLT-SMA200, Cooldown 10)",
   "signals": {
@@ -21,8 +21,8 @@
       "currentDate": "2026-12-11",
       "expectedDate": "2026-12-11",
       "current": 104.9000015258789,
-      "sma": 105.68273051868786,
-      "diffPct": -0.7406403950459439,
+      "sma": 105.68273014877782,
+      "diffPct": -0.7406400476189456,
       "fresh": true
     },
     "tlt_usd": {
@@ -32,8 +32,8 @@
       "currentDate": "2026-12-11",
       "expectedDate": "2026-12-11",
       "current": 81.77999877929688,
-      "sma": 81.94561279296875,
-      "diffPct": -0.20210235548581146,
+      "sma": 81.94561332702636,
+      "diffPct": -0.20210300589069696,
       "fresh": true
     }
   },
