@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T03:52:02.184837+01:00",
+  "updated": "2026-12-16T03:12:51.312555+01:00",
   "name": "levSpyBits",
   "strategy": "100 % 3x S&P 500 | 3x US-Treasury 7-10y (IEF) (USD-Signale, SPY-SMA265/TIPS-SMA165/TLT-SMA200, Cooldown 10)",
   "signals": {
@@ -7,8 +7,8 @@
       "key": "spy_usd",
       "name": "S&P 500 (USD)",
       "ticker": "^SP500TR",
-      "currentDate": "2026-12-14",
-      "expectedDate": "2026-12-14",
+      "currentDate": "2026-12-15",
+      "expectedDate": "2026-12-15",
       "current": 15702.740234375,
       "sma": 16212.206084168633,
       "diffPct": -3.1424831830328737,
@@ -19,26 +19,29 @@
       "name": "US-TIPS (USD)",
       "ticker": "TIP",
       "currentDate": "2026-12-14",
-      "expectedDate": "2026-12-14",
+      "expectedDate": "2026-12-15",
       "current": 105.1500015258789,
-      "sma": 105.67272445216324,
-      "diffPct": -0.49466210793208676,
-      "fresh": true
+      "sma": 105.6727241747307,
+      "diffPct": -0.4946618466913688,
+      "fresh": false
     },
     "tlt_usd": {
       "key": "tlt_usd",
       "name": "US-Treasury 20y+ (USD)",
       "ticker": "TLT",
       "currentDate": "2026-12-14",
-      "expectedDate": "2026-12-14",
+      "expectedDate": "2026-12-15",
       "current": 82.33999633789062,
-      "sma": 81.92043556213379,
-      "diffPct": 0.5121564269987555,
-      "fresh": true
+      "sma": 81.92043560028077,
+      "diffPct": 0.5121563801943729,
+      "fresh": false
     }
   },
-  "needsRetry": false,
-  "dataWarnings": [],
+  "needsRetry": true,
+  "dataWarnings": [
+    "US-TIPS (TIP): letzter Kurs 14.12.2026 (erwartet 15.12.2026)",
+    "US-Treasury 20y+ (TLT): letzter Kurs 14.12.2026 (erwartet 15.12.2026)"
+  ],
   "asOf": "2026-12-14",
   "firstDates": {
     "^SP500TR": "1988-01-04",
@@ -48,10 +51,10 @@
   "allocationState": "IEF",
   "cooldown": 10,
   "since": "2026-12-14",
-  "changedToday": true,
+  "changedToday": false,
   "late": false,
   "pendingTrade": null,
-  "changeType": "SWITCH",
+  "changeType": null,
   "weightFree": false,
   "allocation": [
     {
