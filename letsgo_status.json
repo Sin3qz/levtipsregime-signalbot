@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T06:31:36.949308+01:00",
+  "updated": "2026-12-23T00:33:18.506753+01:00",
   "name": "levSpyBits",
   "strategy": "100 % 3x S&P 500 | 3x US-Treasury 7-10y (IEF) (USD-Signale, SPY-SMA265/TIPS-SMA165/TLT-SMA200, Cooldown 10)",
   "signals": {
@@ -7,46 +7,46 @@
       "key": "spy_usd",
       "name": "S&P 500 (USD)",
       "ticker": "^SP500TR",
-      "currentDate": "2026-12-21",
-      "expectedDate": "2026-12-21",
-      "current": 16527.140625,
-      "sma": 16230.779938089623,
-      "diffPct": 1.8259177195477427,
+      "currentDate": "2026-12-22",
+      "expectedDate": "2026-12-22",
+      "current": 16457.330078125,
+      "sma": 16235.63918410967,
+      "diffPct": 1.365458369094008,
       "fresh": true
     },
     "tips_usd": {
       "key": "tips_usd",
       "name": "US-TIPS (USD)",
       "ticker": "TIP",
-      "currentDate": "2026-12-21",
-      "expectedDate": "2026-12-21",
-      "current": 104.08000183105469,
-      "sma": 105.60105003588127,
-      "diffPct": -1.4403722352284931,
+      "currentDate": "2026-12-22",
+      "expectedDate": "2026-12-22",
+      "current": 104.19000244140625,
+      "sma": 105.5833666714755,
+      "diffPct": -1.3196815691667863,
       "fresh": true
     },
     "tlt_usd": {
       "key": "tlt_usd",
       "name": "US-Treasury 20y+ (USD)",
       "ticker": "TLT",
-      "currentDate": "2026-12-21",
-      "expectedDate": "2026-12-21",
-      "current": 79.9800033569336,
-      "sma": 81.46725883483887,
-      "diffPct": -1.825586743897245,
+      "currentDate": "2026-12-22",
+      "expectedDate": "2026-12-22",
+      "current": 79.87999725341797,
+      "sma": 81.43774520874024,
+      "diffPct": -1.9128083069213986,
       "fresh": true
     }
   },
   "needsRetry": false,
   "dataWarnings": [],
-  "asOf": "2026-12-21",
+  "asOf": "2026-12-22",
   "firstDates": {
     "^SP500TR": "1988-01-04",
     "TIP": "2003-12-05",
     "TLT": "2002-07-30"
   },
   "allocationState": "IEF",
-  "cooldown": 5,
+  "cooldown": 4,
   "since": "2026-12-14",
   "changedToday": false,
   "late": false,
@@ -75,19 +75,19 @@
       [
         "S&P 500 (^SP500TR)",
         "SMA265",
-        0.018259,
+        0.013655,
         "über"
       ],
       [
         "US-TIPS (TIP)",
         "SMA165",
-        -0.014404,
+        -0.013197,
         "unter"
       ],
       [
         "US-Treasury 20y+ (TLT)",
         "SMA200",
-        -0.018256,
+        -0.019128,
         "unter"
       ]
     ],
@@ -102,11 +102,6 @@
     "span": "letzte 120 Handelstage",
     "what": "ob im Markt (Farbe), in 3x IEF (türkis) oder in Cash (grau)",
     "items": [
-      {
-        "date": "2026-07-02",
-        "lead": "MARKET",
-        "allocation": "MARKET"
-      },
       {
         "date": "2026-07-06",
         "lead": "MARKET",
@@ -699,6 +694,11 @@
       },
       {
         "date": "2026-12-21",
+        "lead": "UST_IEF",
+        "allocation": "IEF"
+      },
+      {
+        "date": "2026-12-22",
         "lead": "UST_IEF",
         "allocation": "IEF"
       }
