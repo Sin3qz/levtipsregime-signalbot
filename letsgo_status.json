@@ -37,8 +37,10 @@
       "fresh": true
     }
   },
-  "needsRetry": false,
-  "dataWarnings": [],
+  "needsRetry": true,
+  "dataWarnings": [
+    "Lauf fehlgeschlagen (30.12.2026): Konnte ^SP500TR nicht laden (module 'yahooquery' has no attribute 'Ticker'). — letzter gültiger Stand angezeigt, Retry läuft"
+  ],
   "asOf": "2026-12-28",
   "firstDates": {
     "^SP500TR": "1988-01-04",
@@ -703,5 +705,8 @@
         "allocation": "IEF"
       }
     ]
-  }
+  },
+  "lastError": "Konnte ^SP500TR nicht laden (module 'yahooquery' has no attribute 'Ticker').",
+  "lastErrorAt": "2026-12-30T01:56:17.423989+01:00",
+  "monthlyNotifyToday": false
 }
