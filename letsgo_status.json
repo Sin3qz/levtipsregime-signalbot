@@ -707,6 +707,6 @@
     ]
   },
   "lastError": "Konnte ^SP500TR nicht laden (module 'yahooquery' has no attribute 'Ticker').",
-  "lastErrorAt": "2026-12-30T01:56:17.423989+01:00",
+  "lastErrorAt": "2026-12-30T07:31:38.589423+01:00",
   "monthlyNotifyToday": false
 }
