@@ -35,7 +35,13 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: |
-          PKGS='pandas>=2.2,<4 numpy>=1.26,<3 pandas_market_calendars>=4.4,<6 yahooquery>=2.4.1,<3 pyyaml'
-          pip install $PKGS || (sleep 30 && pip install $PKGS)
+          # Yahoo-Bibliotheken: vom Dashboard-Wächter getestete Versionen (Strategies-dashboard/dashboard-data/yahoo_pins.txt);
+          # ohne Antwort feste Rückfallwerte, scheitert die Installation, die letzte bekannte gute Spanne
+          PINS=$(curl -fsS --max-time 20 https://raw.githubusercontent.com/Sin3qz/Strategies-dashboard/main/dashboard-data/yahoo_pins.txt || true)
+          YF=$(printf '%s\n' "$PINS" | grep -m1 -E '^yfinance==[0-9][0-9A-Za-z.]*$' || echo 'yfinance==1.9.0')
+          YQ=$(printf '%s\n' "$PINS" | grep -m1 -E '^yahooquery==[0-9][0-9A-Za-z.]*$' || echo 'yahooquery==2.4.1')
+          echo "Yahoo-Bibliotheken: $YF $YQ"
+          PKGS="pandas>=2.2,<4 numpy>=1.26,<3 pandas_market_calendars>=4.4,<6 pyyaml"
+          pip install $PKGS "$YF" "$YQ" || (sleep 30 && pip install $PKGS "$YF" "$YQ") || pip install $PKGS 'yfinance>=1.9,<2' 'yahooquery>=2.4.1,<3'
       - name: Selbsttest
         run: python3 neu/tests/selftest.py neu ${{ github.event_name == 'pull_request' && 'main' || '' }}

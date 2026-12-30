@@ -77,6 +77,14 @@ Secrets: `DISCORD_WEBHOOK_URL`, `NTFY_TOPIC` (optional `NTFY_SERVER`), `PAT_PUSH
 - **Erststart/verlorener Zustand**: Ist ein Wechsel noch nicht gehandelt, wird er trotzdem gemeldet.
 - Ist dauerhaft kein `NTFY_TOPIC` gesetzt, gilt die Meldung als erledigt (nur Discord), statt täglich „verspätet“ zu wiederholen.
 
+## Yahoo-Bibliotheken (Stand 30.12.2026)
+Kurse kommen über `strategies/yahoo_compat.py` (gleiche Datei wie im Dashboard): zuerst **yfinance**, bei Ausfall oder
+unplausibler Antwort **yahooquery** (2.x und 3.x werden erkannt). Ein Rückfall steht in den `dataWarnings` der Statusdatei.
+Die Workflows installieren genau die Versionen aus `Strategies-dashboard/dashboard-data/yahoo_pins.txt` (vom Wächter im
+Dashboard getestet, neue Versionen frühestens nach 7 Tagen und nur bei gleichen Kursen); ist die Datei nicht abrufbar,
+gelten feste Rückfallwerte. Bekannter Fehler: yahooquery 2.x verschiebt ^BSESN seit 24.10.2022 um einen Handelstag –
+mit yfinance richtig (siehe README des Dashboards).
+
 ## Selbsttest (vor dem Merge)
 Workflow `selftest.yaml` (bei jedem Pull Request, auch manuell startbar; ohne Secrets – kein ntfy, kein Discord, kein Push):
 `tests/selftest.py` prüft, dass alle Python-Dateien übersetzbar und die Workflows gültiges YAML sind, rechnet `main.py`
