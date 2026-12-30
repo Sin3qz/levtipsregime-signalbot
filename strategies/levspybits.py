@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from . import common as U
+from . import yahoo_compat as YC
 from .constants import (STRAT_NAME, SPY_SMA, TIPS_SMA, TLT_SMA, COOLDOWN_DAYS, MARKET_ASSETS_TEXT, SPY_TICKER,
                         TIPS_TICKER, TLT_TICKER, BTC_TICKER, SPX_WEIGHT, SPY_PRODUCT, SPY_ISIN, BTC_PRODUCT, IEF_PRODUCT, IEF_ISIN, IEF_TEXT,
                         TRY_COUNT, GRID_START, STATUS_FILE, PARAM_SWITCH, OLD_SMA, NOTIFY_FILE, HISTORY_FILE, INFO_FOOTER, MIN_ROWS)
@@ -222,7 +223,7 @@ def run_strategy(raw=None, write_files=True):
                          "current": float(tips.iloc[i]), "sma": float(tips_sma.iloc[i]), "diffPct": tips_d * 100, "fresh": bool(f2)},
             "tlt_usd": {"key": "tlt_usd", "name": "US-Treasury 20y+ (USD)", "ticker": TLT_TICKER, "currentDate": l3, "expectedDate": exp,
                         "current": float(tlt.iloc[i]), "sma": float(tlt_sma.iloc[i]), "diffPct": tlt_d * 100, "fresh": bool(f3)}},
-        "needsRetry": bool(stale), "dataWarnings": warns, "asOf": idx[i].date().isoformat(),
+        "needsRetry": bool(stale), "dataWarnings": warns + [f"Yahoo: {n}" for n in YC.NOTES], "asOf": idx[i].date().isoformat(),
         "firstDates": U.merge_first(prev_first, {t: U.first_date(raw[t]) for t in (SPY_TICKER, TIPS_TICKER, TLT_TICKER)}),
         "allocationState": cur, "cooldown": int(rem[i]), "since": change_date.isoformat(),
         "changedToday": signal is not None, "late": bool(late),

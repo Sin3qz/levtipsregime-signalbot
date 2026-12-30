@@ -24,23 +24,28 @@ DECISION = ("asOf", "decisionDate", "tradeDate", "since", "allocationState", "co
             "needsRetry", "btcFinal", "btcFallback", "weightFree")
 SECRETS = ("NTFY_TOPIC", "NTFY_SERVER", "DISCORD_WEBHOOK_URL", "PAT_PUSH", "GITHUB_TOKEN")
 
-# Läuft im Kind-Prozess vor main.py: yahooquery.Ticker mit Zwischenspeicher (history und price je Ticker + Argumente).
+# Läuft im Kind-Prozess vor main.py: yahooquery.Ticker und yfinance.Ticker mit Zwischenspeicher (history und
+# price/info je Ticker + Argumente). Beide Bibliotheken: der Stand main kann noch die eine, der neue schon die andere nutzen.
 BOOT = r'''
-import os, pickle, hashlib, runpy, sys
+import os, pickle, hashlib, runpy, sys, threading
 import yahooquery as _yq
 _C = os.environ["SELFTEST_CACHE"]
+_L = threading.Lock()
 def _cached(key, fn):
     p = os.path.join(_C, hashlib.sha1(key.encode()).hexdigest() + ".pkl")
-    if os.path.exists(p):
-        with open(p, "rb") as f:
-            ok, v = pickle.load(f)
-    else:
+    with _L:
+        hit = os.path.exists(p)
+        if hit:
+            with open(p, "rb") as f:
+                ok, v = pickle.load(f)
+    if not hit:
         try:
             ok, v = True, fn()
         except Exception as e:
             ok, v = False, e
-        with open(p, "wb") as f:
-            pickle.dump((ok, v), f)
+        with _L:
+            with open(p, "wb") as f:
+                pickle.dump((ok, v), f)
     if not ok:
         raise v
     return v
@@ -57,8 +62,26 @@ class Ticker:
         return _cached(repr(("price", self._s, sorted(self._kw.items()))), lambda: self._real().price)
 class _M:
     pass
-m = _M(); m.__dict__.update({k: getattr(_yq, k) for k in dir(_yq) if not k.startswith("__")}); m.Ticker = Ticker
-sys.modules["yahooquery"] = m
+if hasattr(_yq, "Ticker"):        # yahooquery 2.x; ab 3.x gibt es nur Client (dann ohne Zwischenspeicher, nur Rückfallweg)
+    m = _M(); m.__dict__.update({k: getattr(_yq, k) for k in dir(_yq) if not k.startswith("__")}); m.Ticker = Ticker
+    sys.modules["yahooquery"] = m
+try:
+    import yfinance as _yf
+    _YfReal = _yf.Ticker
+    class YfTicker:
+        def __init__(self, symbol, *a, **kw):
+            self._s, self._t = symbol, None
+        def _real(self):
+            self._t = self._t or _YfReal(self._s)
+            return self._t
+        def history(self, *a, **kw):
+            return _cached(repr(("yf.history", self._s, a, sorted(kw.items()))), lambda: self._real().history(*a, **kw))
+        @property
+        def info(self):
+            return _cached(repr(("yf.info", self._s)), lambda: self._real().info)
+    _yf.Ticker = YfTicker
+except ImportError:
+    pass
 sys.path.insert(0, os.getcwd())
 runpy.run_path("main.py", run_name="__main__")
 '''

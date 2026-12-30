@@ -2,7 +2,7 @@
 """
 Gemeinsame Infrastruktur fuer alle Signal-Bots (identische Kopie in jedem Repo).
 
-  * Kursdownload (Yahoo via yahooquery, adjustierte Schlusskurse, nur bis GESTERN Berlin)
+  * Kursdownload (Yahoo via yahoo_compat: yfinance, Rückfall yahooquery; adjustierte Schlusskurse, nur bis GESTERN Berlin)
   * NYSE-Kalender (pandas_market_calendars; Fallback Wochentage)
   * Ausrichtung auf das US-Handelstags-Gitter wie im Backtest ("oncal": Wochenend-Werte
     verwerfen, letzter verfuegbarer Wert je US-Handelstag)
@@ -116,8 +116,8 @@ def de_short(d):
 #  Download
 # ==========================================================================
 def _download_close(ticker):
-    import yahooquery as yq
-    df = yq.Ticker(ticker).history(period="max", adj_ohlc=True, adj_timezone=False)
+    from . import yahoo_compat as YC                       # yfinance, Rückfall yahooquery 2.x/3.x
+    df = YC.history(ticker, period="max", adj_ohlc=True, adj_timezone=False)
     if df is None or not hasattr(df, "index") or len(df) == 0:
         raise RuntimeError(f"leere Antwort fuer {ticker}")
     date_level = pd.Index([str(x) for x in df.index.get_level_values("date")])
