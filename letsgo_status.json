@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T12:08:37.579321+01:00",
+  "updated": "2026-12-31T01:03:27.842860+01:00",
   "name": "levSpyBits",
   "strategy": "100 % 3x S&P 500 | 3x US-Treasury 7-10y (IEF) (USD-Signale, SPY-SMA265/TIPS-SMA165/TLT-SMA200, Cooldown 10)",
   "signals": {
@@ -7,60 +7,60 @@
       "key": "spy_usd",
       "name": "S&P 500 (USD)",
       "ticker": "^SP500TR",
-      "currentDate": "2026-12-29",
-      "expectedDate": "2026-12-29",
-      "current": 16628.98046875,
-      "sma": 16257.131076798349,
-      "diffPct": 2.2873002019547117,
+      "currentDate": "2026-12-30",
+      "expectedDate": "2026-12-30",
+      "current": 16489.66015625,
+      "sma": 16261.99900132665,
+      "diffPct": 1.3999579935085382,
       "fresh": true
     },
     "tips_usd": {
       "key": "tips_usd",
       "name": "US-TIPS (USD)",
       "ticker": "TIP",
-      "currentDate": "2026-12-29",
-      "expectedDate": "2026-12-29",
-      "current": 104.04000091552734,
-      "sma": 105.51360862038352,
-      "diffPct": -1.3966044040422454,
+      "currentDate": "2026-12-30",
+      "expectedDate": "2026-12-30",
+      "current": 103.97000122070312,
+      "sma": 105.49516509084991,
+      "diffPct": -1.4457192126609342,
       "fresh": true
     },
     "tlt_usd": {
       "key": "tlt_usd",
       "name": "US-Treasury 20y+ (USD)",
       "ticker": "TLT",
-      "currentDate": "2026-12-29",
-      "expectedDate": "2026-12-29",
-      "current": 79.44999694824219,
-      "sma": 81.35389507293701,
-      "diffPct": -2.3402667112470743,
+      "currentDate": "2026-12-30",
+      "expectedDate": "2026-12-30",
+      "current": 79.16999816894531,
+      "sma": 81.33054084777832,
+      "diffPct": -2.6564961407016474,
       "fresh": true
     }
   },
   "needsRetry": false,
   "dataWarnings": [],
-  "asOf": "2026-12-29",
+  "asOf": "2026-12-30",
   "firstDates": {
     "^SP500TR": "1988-01-04",
     "TIP": "2003-12-05",
     "TLT": "2002-07-30"
   },
-  "allocationState": "IEF",
-  "cooldown": 0,
-  "since": "2026-12-14",
-  "changedToday": false,
+  "allocationState": "CASH",
+  "cooldown": 10,
+  "since": "2026-12-30",
+  "changedToday": true,
   "late": false,
   "pendingTrade": null,
-  "changeType": null,
+  "changeType": "SELL",
   "weightFree": false,
   "allocation": [
     {
-      "asset": "UST_IEF",
-      "display": "US-Treasury 7-10y",
+      "asset": "CASH",
+      "display": "Cash",
       "weight": 1.0,
-      "leverage": 3,
-      "product": "WisdomTree US Treasuries 10Y 3x Daily Leveraged",
-      "isin": "IE00BKT09032"
+      "leverage": 1,
+      "product": "—",
+      "isin": ""
     }
   ],
   "table": {
@@ -75,19 +75,19 @@
       [
         "S&P 500 (^SP500TR)",
         "SMA265",
-        0.022873,
+        0.014,
         "über"
       ],
       [
         "US-TIPS (TIP)",
         "SMA165",
-        -0.013966,
+        -0.014457,
         "unter"
       ],
       [
         "US-Treasury 20y+ (TLT)",
         "SMA200",
-        -0.023403,
+        -0.026565,
         "unter"
       ]
     ],
@@ -102,11 +102,6 @@
     "span": "letzte 120 Handelstage",
     "what": "ob im Markt (Farbe), in 3x IEF (türkis) oder in Cash (grau)",
     "items": [
-      {
-        "date": "2026-07-10",
-        "lead": "MARKET",
-        "allocation": "MARKET"
-      },
       {
         "date": "2026-07-13",
         "lead": "MARKET",
@@ -701,6 +696,11 @@
         "date": "2026-12-29",
         "lead": "UST_IEF",
         "allocation": "IEF"
+      },
+      {
+        "date": "2026-12-30",
+        "lead": "CASH",
+        "allocation": "CASH"
       }
     ]
   }
