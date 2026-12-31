@@ -69,6 +69,50 @@ def is_session(d):
     d = pd.Timestamp(d).date()
     return d in nyse_sessions(d, d)
 
+def _easter(y):
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mo = (h + l - 7 * m + 114) // 31
+    return pd.Timestamp(year=y, month=mo, day=(h + l - 7 * m + 114) % 31 + 1).date()
+
+
+def xetra_sessions(start, end):
+    """Liste der Xetra-Handelstage (datetime.date) in [start, end]. Rueckfallebene ohne Kalender: Wochentage ohne
+    die festen Xetra-Feiertage (1.1., Karfreitag, Ostermontag, 1.5., 24.-26.12., 31.12.)."""
+    start, end = pd.Timestamp(start), pd.Timestamp(end)
+    try:
+        import pandas_market_calendars as mcal
+        return [d.date() for d in mcal.get_calendar("XETR").schedule(start_date=start, end_date=end).index]
+    except Exception as e:
+        print(f"Xetra-Kalender nicht verfuegbar (Fallback feste Feiertage): {e}")
+        off = set()
+        for y in range(start.year, end.year + 1):
+            ea = _easter(y)
+            off |= {ea - pd.Timedelta(days=2), ea + pd.Timedelta(days=1)}
+            off |= {pd.Timestamp(year=y, month=m, day=d).date() for m, d in ((1, 1), (5, 1), (12, 24), (12, 25), (12, 26), (12, 31))}
+        return [d.date() for d in pd.bdate_range(start, end) if d.date() not in off]
+
+
+def is_wf_day(d=None):
+    """Kann an d im wikifolio gehandelt werden (deutscher Boersentag nach Xetra-Kalender)?"""
+    d = pd.Timestamp(d or berlin_today()).date()
+    return d in xetra_sessions(d, d)
+
+
+def wf_trade_day(trade):
+    """Handelstag im wikifolio zum regulaeren (US-)Handelstag `trade`: entschieden wird nach dem US-Kalender; ist an
+    `trade` in Deutschland kein Handel (Xetra zu, z. B. 24.12., 31.12., Ostermontag, 1. Mai), der naechste Xetra-Tag."""
+    if trade is None:
+        return None
+    t = pd.Timestamp(trade).date()
+    s = [x for x in xetra_sessions(t, t + pd.Timedelta(days=14)) if x >= t]
+    return s[0] if s else t
+
 
 def is_month_end_session(d):
     """True, wenn d der letzte NYSE-Handelstag seines Monats ist."""
