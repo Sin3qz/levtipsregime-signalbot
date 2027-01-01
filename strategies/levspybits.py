@@ -98,10 +98,15 @@ def _change_type(prev, new):
     return "SWITCH"
 
 
+def _shift(c):
+    """Hinweis, wenn der Handel wegen eines deutschen Boersenfeiertags spaeter als am US-Handelstag ist."""
+    return (f" — US-Handelstag {U.de(c['trade_us'])}, deutsche Börsen zu" if c.get("trade_us") and c["trade_us"] != c["trade"] else "")
+
+
 def _msg(c):
     L = []
     when = (f"(verspätet; Signal: Schluss {U.de(c['change_date'])}, regulär {U.de(c['trade'])} — heute {U.de(c['today'])} handeln)"
-            if c["late"] else f"(Signal: Schluss {U.de(c['change_date'])}, handeln am {U.de(c['trade'])})")
+            if c["late"] else f"(Signal: Schluss {U.de(c['change_date'])}, handeln am {U.de(c['trade'])}{_shift(c)})")
     if c["signal"] == "MARKET":
         L += ["🟢 BUY — heute in den Markt" + (" (raus aus 3x IEF)" if c["prev"] == "IEF" else ""), when, ""]
     elif c["signal"] == "IEF":
@@ -110,7 +115,7 @@ def _msg(c):
         L += ["🔴 SELL — heute alles in Cash", when, ""]
     elif c["pending"]:
         L += [f"⏳ Wechsel zu {LABEL[c['state']]} (Signal: Schluss {U.de(c['change_date'])}) — "
-              f"handeln am {U.de(c['pending'])}; ntfy kommt an diesem Handelstag.", ""]
+              f"handeln am {U.de(c['pending'])}{_shift(c) if c['pending'] == c['trade'] else ''}; ntfy kommt an diesem Handelstag.", ""]
     if c["state"] == "MARKET":
         L += [f"📈 {STRAT_NAME}: MARKT ({MARKET_ASSETS_TEXT})", f"• {SPY_PRODUCT} ({SPY_ISIN})"] + (
             [f"• {1 - SPX_WEIGHT:.0%} {BTC_PRODUCT}".replace("%", " %")] if SPX_WEIGHT < 1 else [])
@@ -177,9 +182,12 @@ def run_strategy(raw=None, write_files=True):
     chg = np.where(alloc[1:] != alloc[:-1])[0]
     change_date = idx[chg[-1] + 1].date() if len(chg) else idx[0].date()
 
-    # ---- ntfy nur bei tatsaechlichem Handel, nur an NYSE-Handelstagen ----
+    # ---- ntfy nur bei tatsaechlichem Handel, am Handelstag im wikifolio ----
+    # Entschieden wird nach dem US-Kalender (Signal, Sperre); gehandelt am naechsten US-Handelstag, ist dann in
+    # Deutschland kein Handel (Xetra zu), am naechsten Xetra-Tag. Die ntfy-Meldung kommt an diesem Tag.
     today = U.berlin_today()
-    trade_c = U.next_session_after(change_date)            # regulaerer Handelstag des juengsten Wechsels
+    trade_us = U.next_session_after(change_date)           # regulaerer (US-)Handelstag des juengsten Wechsels
+    trade_c = U.wf_trade_day(trade_us)                      # Handelstag im wikifolio
     state = U.load_json(NOTIFY_FILE)
     signal, late, pending = None, False, None
     if not state.get("lastAllocation"):
@@ -193,18 +201,18 @@ def run_strategy(raw=None, write_files=True):
                 U.save_json(NOTIFY_FILE, state)
     prev = state.get("lastAllocation")
     if state["lastAllocation"] != cur and not stale:
-        if U.ntfy_allowed(today) and today >= trade_c:
+        if U.is_wf_day(today) and today >= trade_c:
             signal = cur
             late = today > trade_c
             state.update(lastAllocation=cur, since=change_date.isoformat(), sentOn=today.isoformat())
             PENDING_STATE.clear(); PENDING_STATE.update(state)
         else:                                               # Wochenende/Feiertag -> ntfy am naechsten Handelstag
-            pending = trade_c if (trade_c and trade_c >= today) else U.next_session_after(today)
+            pending = trade_c if (trade_c and trade_c >= today) else U.wf_trade_day(U.next_session_after(today))
 
     btc = None
     if BTC_TICKER in raw and len(raw[BTC_TICKER]):
         b = raw[BTC_TICKER]; btc = {"price": float(b.iloc[-1]), "date": b.index[-1].date().isoformat()}
-    ctx = dict(signal=signal, state=cur, prev=prev, rem=int(rem[i]), change_date=change_date, trade=trade_c,
+    ctx = dict(signal=signal, state=cur, prev=prev, rem=int(rem[i]), change_date=change_date, trade=trade_c, trade_us=trade_us,
                late=late, today=today, pending=pending,
                asof=idx[i].date(), spy_n=spy_n, tips_n=tips_n, spy_d=spy_d, tips_d=tips_d, tlt_d=tlt_d, btc=btc, stale=stale, warns=warns,
                no_new_day=(not stale) and idx[i].date() < U.berlin_yesterday())
